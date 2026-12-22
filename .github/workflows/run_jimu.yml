@@ -1,5 +1,10 @@
 name: 社労夢事務組合データ取得
 
+# self-hostedランナーのツールキャッシュを同時に触らないよう、3ワークフロー共通で直列化する
+concurrency:
+  group: shalom-sync-self-hosted
+  cancel-in-progress: false
+
 on:
   workflow_dispatch: # 手動実行ボタン
   schedule:
@@ -23,7 +28,7 @@ jobs:
       - name: Python環境のセットアップ
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12' # 3.10はサポート終了。ランナー側の3.10.11キャッシュ再インストール失敗も回避する
 
       - name: 依存ライブラリのインストールとセットアップ
         run: |
@@ -31,7 +36,7 @@ jobs:
           if (-not $py) { $py = "python" }
 
           & $py -m pip install --upgrade pip
-          & $py -m pip install pandas pyotp selenium gspread google-auth lxml playwright
+          & $py -m pip install pyotp gspread google-auth playwright
           & $py -m playwright install chromium
 
       - name: スクレイピングの実行
